@@ -1,0 +1,26 @@
+name: Build Windows EXE
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Copy website into desktop app
+        shell: pwsh
+        run: |
+          Copy-Item ../index.html ./index.html
+          Copy-Item ../styles.css ./styles.css
+          Copy-Item ../app.js ./app.js
+      - run: npm install
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-game-exe
+          path: desktop/dist/*.exe

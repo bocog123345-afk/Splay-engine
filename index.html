@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splay engine</title>
+<meta name="description" content="اصنع لعبة 2D، أنشئ غرفة برمز، والعب مع أصدقائك أو أوفلاين">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">🎮</span><div><strong>Splay engine</strong><small>اصنع • شارك الرمز • العب مع أصحابك</small></div></div>
+  <label class="game-name">اسم اللعبة <input id="gameName" maxlength="40" value="مغامرة الأبطال"></label>
+  <div class="top-actions">
+    <button id="editorBtn" class="tab active">🛠️ المحرر</button>
+    <button id="playBtn" class="tab">▶️ اللعب</button>
+    <button id="lobbyBtn">🚪 الغرف</button>
+    <button id="saveBtn">💾 حفظ</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="panel tools-panel">
+    <h2>الأدوات الجاهزة</h2>
+    <p class="hint">اختر أداة ثم ارسم على الشبكة. اسحب للرسم المتواصل.</p>
+    <div id="tools" class="tools"></div>
+    <h2>الشخصية</h2>
+    <div id="characters" class="characters"></div>
+    <h2>التحكم بالمشهد</h2>
+    <label class="range-label">تحريك الكاميرا <input id="cameraRange" type="range" min="0" max="1200" value="0"></label>
+    <div class="row">
+      <button id="undoBtn">↩️ تراجع</button>
+      <button id="sampleBtn">✨ مثال جاهز</button>
+      <button id="clearBtn" class="danger">🗑️ مسح</button>
+    </div>
+    <h2>التصدير</h2>
+    <div class="export-list">
+      <button id="exportHtmlBtn" class="primary">⬇️ تصدير لعبة HTML</button>
+      <button id="exportExeBtn" class="primary alt">🪟 تصدير مشروع EXE</button>
+      <button id="exportJsonBtn">⬇️ تصدير ملف اللعبة JSON</button>
+      <label class="file-btn">📂 استيراد لعبة <input id="importFile" type="file" accept="application/json,.json"></label>
+    </div>
+    <p class="hint">مشروع EXE ملف ZIP جاهز للرفع إلى GitHub، وGitHub Actions يبني منه ملف Windows بصيغة .exe تلقائياً.</p>
+  </aside>
+
+  <section class="stage-wrap">
+    <div class="statusbar">
+      <span id="modeLabel">وضع المحرر</span>
+      <span id="roomLabel" class="room-label">أوفلاين</span>
+      <span id="playersLabel">اللاعبون: 1</span>
+      <span id="coinsLabel">🪙 0</span>
+    </div>
+    <div class="canvas-shell">
+      <canvas id="gameCanvas" width="1200" height="720"></canvas>
+      <div id="toast" class="toast" hidden></div>
+      <div id="touchControls" class="touch" hidden>
+        <div><button data-key="left">◀</button><button data-key="right">▶</button></div>
+        <button data-key="jump" class="jump">قفز</button>
+      </div>
+    </div>
+    <p class="controls-hint">الحركة: الأسهم أو A / D — القفز: مسافة أو W أو السهم العلوي</p>
+  </section>
+</main>
+
+<div id="lobby" class="overlay">
+  <section class="lobby-card" role="dialog" aria-modal="true" aria-labelledby="lobbyTitle">
+    <div class="lobby-icon">🎮</div>
+    <h1 id="lobbyTitle">Splay engine</h1>
+    <p id="lobbyGameName" class="lobby-game">مغامرة الأبطال</p>
+    <label>اسمك في اللعبة <input id="playerName" maxlength="20" value="سلمان"></label>
+    <button id="createRoomBtn" class="big primary">➕ إنشاء غرفة جديدة</button>
+    <div id="roomCodeBox" class="code-box" hidden>
+      <span>رمز غرفتك</span><strong id="roomCodeText" dir="ltr">------</strong>
+      <button id="copyCodeBtn">نسخ الرمز</button>
+    </div>
+    <div class="divider"><span>أو ادخل غرفة صديقك</span></div>
+    <div class="join-row">
+      <input id="joinCode" dir="ltr" maxlength="6" placeholder="ABC123" autocomplete="off">
+      <button id="joinRoomBtn" class="big">دخول بالرمز</button>
+    </div>
+    <div class="row lobby-row">
+      <button id="offlineBtn" class="big">📴 لعب أوفلاين</button>
+      <button id="openEditorBtn" class="big">🛠️ فتح المحرر</button>
+    </div>
+    <p id="networkStatus" class="network">اختر إنشاء غرفة وشارك الرمز، أو ادخل رمزاً وصلك من صديقك.</p>
+  </section>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
