@@ -2,87 +2,283 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Splay engine</title>
-<meta name="description" content="اصنع لعبة 2D، أنشئ غرفة برمز، والعب مع أصدقائك أو أوفلاين">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Splay engine beta 1.0 — اصنع لعبتك</title>
+<meta name="description" content="محرك ألعاب منصات عربي: صمّم شخصيتك ومرحلتك، أنشئ غرفة برمز، والعب مع أصدقائك أو أوفلاين">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
 <header class="topbar">
-  <div class="brand"><span class="logo">🎮</span><div><strong>Splay engine</strong><small>اصنع • شارك الرمز • العب مع أصحابك</small></div></div>
-  <label class="game-name">اسم اللعبة <input id="gameName" maxlength="40" value="مغامرة الأبطال"></label>
-  <div class="top-actions">
-    <button id="editorBtn" class="tab active">🛠️ المحرر</button>
-    <button id="playBtn" class="tab">▶️ اللعب</button>
-    <button id="lobbyBtn">🚪 الغرف</button>
-    <button id="saveBtn">💾 حفظ</button>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="2" y="2" width="44" height="44" rx="12" fill="#14213d"/>
+      <path d="M10 34h28" stroke="#f4efe6" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="19" cy="17" r="5" fill="#ffb703"/>
+      <path d="M19 22v7M19 25l-6 4M19 25l7-3M19 29l-5 5M19 29l6 5" stroke="#ff6b4a" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+      <path d="M35 34V16l9 4-9 4" fill="#2ec4b6"/>
+    </svg>
+    <div class="brand-text">
+      <strong>Splay engine <span class="beta-badge">beta 1.0</span></strong>
+      <small>استوديو ألعابك الصغير</small>
+    </div>
   </div>
+
+  <label class="game-name">
+    <span>اسم اللعبة</span>
+    <input id="gameName" maxlength="40" value="مغامرة الأبطال" autocomplete="off">
+  </label>
+
+  <nav class="top-actions" aria-label="أوضاع العمل">
+    <div class="segmented" role="tablist" aria-label="المحرر أو اللعب">
+      <button id="editorBtn" class="seg active" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3zM13.5 6.5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        المحرر
+      </button>
+      <button id="playBtn" class="seg" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+        اللعب
+      </button>
+    </div>
+    <button id="undoBtn" class="icon-btn" type="button" title="تراجع (Ctrl+Z)" aria-label="تراجع">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L3 10l5 5M3 10h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="redoBtn" class="icon-btn" type="button" title="إعادة (Ctrl+Y)" aria-label="إعادة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l5 5-5 5M21 10H11a6 6 0 0 0 0 12h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="lobbyBtn" class="btn ghost" type="button" title="إنشاء غرفة أو الدخول برمز">الغرف</button>
+    <div class="save-menu-wrap">
+      <button id="saveBtn" class="btn solid save-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="حفظ المشروع أو تثبيت EXE">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>حفظ</span>
+      </button>
+      <div id="saveMenu" class="save-menu" role="menu" hidden>
+        <button id="saveProjectBtn" type="button" role="menuitem">save</button>
+        <button id="installExeBtn" type="button" role="menuitem">install exe</button>
+      </div>
+    </div>
+  </nav>
 </header>
 
 <main class="layout">
-  <aside class="panel tools-panel">
-    <h2>الأدوات الجاهزة</h2>
-    <p class="hint">اختر أداة ثم ارسم على الشبكة. اسحب للرسم المتواصل.</p>
-    <div id="tools" class="tools"></div>
-    <h2>الشخصية</h2>
-    <div id="characters" class="characters"></div>
-    <h2>التحكم بالمشهد</h2>
-    <label class="range-label">تحريك الكاميرا <input id="cameraRange" type="range" min="0" max="1200" value="0"></label>
-    <div class="row">
-      <button id="undoBtn">↩️ تراجع</button>
-      <button id="sampleBtn">✨ مثال جاهز</button>
-      <button id="clearBtn" class="danger">🗑️ مسح</button>
+  <aside id="palette" class="palette" aria-label="العناصر القابلة للإضافة">
+    <div class="palette-head">
+      <div><h2>العناصر</h2><p>اختر شيئاً ثم ضعه في المشهد</p></div>
+      <button id="paletteCloseBtn" class="palette-close" type="button" aria-label="إغلاق العناصر">×</button>
     </div>
-    <h2>التصدير</h2>
-    <div class="export-list">
-      <button id="exportHtmlBtn" class="primary">⬇️ تصدير لعبة HTML</button>
-      <button id="exportExeBtn" class="primary alt">🪟 تصدير مشروع EXE</button>
-      <button id="exportJsonBtn">⬇️ تصدير ملف اللعبة JSON</button>
-      <label class="file-btn">📂 استيراد لعبة <input id="importFile" type="file" accept="application/json,.json"></label>
-    </div>
-    <p class="hint">مشروع EXE ملف ZIP جاهز للرفع إلى GitHub، وGitHub Actions يبني منه ملف Windows بصيغة .exe تلقائياً.</p>
+      <div class="tool-modes">
+        <button id="selectModeBtn" class="mode-card active" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l13 9-7.5 1L8 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span><b>تحديد وتعديل</b><small>اضغط على الشخصية أو عنصر</small></span>
+        </button>
+        <button id="panModeBtn" class="mode-card" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3L8.5 6.5M12 3l3.5 3.5M12 21l-3.5-3.5M12 21l3.5-3.5M3 12l3.5-3.5M3 12l3.5 3.5M21 12l-3.5-3.5M21 12l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><b>تحريك الكاميرا</b><small>اسحب المشهد يميناً ويساراً</small></span>
+        </button>
+      </div>
+
+      <h2>أضف إلى المرحلة</h2>
+      <p class="hint">اختر عنصراً ثم اضغط أو اسحب على المشهد لوضعه. الأرض والمنصات تُرسم بالسحب.</p>
+      <div id="tools" class="tools"></div>
+
+      <h2>الشخصية</h2>
+      <button id="editCharacterBtn" class="character-card" type="button">
+        <canvas id="characterThumb" width="120" height="150" aria-hidden="true"></canvas>
+        <span>
+          <b id="characterCardName">البطل</b>
+          <small id="characterCardMeta">اضغط لتغيير الشكل والألوان والمشي والسرعة والقفز</small>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2>كل المشهد</h2>
+      <div class="scene-actions">
+        <button id="selectAllBtn" class="btn block" type="button" title="تحديد كل العناصر والشخصية (Ctrl+A)">تحديد الكل</button>
+        <button id="deleteAllBtn" class="btn block danger" type="button" title="حذف كل العناصر والشخصية والبدء من مشهد فارغ">حذف الكل</button>
+      </div>
+      <p class="hint">ما تبغى باركور جاهز؟ حدّد الكل واحذفه، وابدأ من مشهد فارغ تماماً ثم أضف شخصية وعناصر من هنا.</p>
   </aside>
 
-  <section class="stage-wrap">
+  <section class="stage-wrap" aria-label="مشهد اللعبة">
     <div class="statusbar">
-      <span id="modeLabel">وضع المحرر</span>
-      <span id="roomLabel" class="room-label">أوفلاين</span>
-      <span id="playersLabel">اللاعبون: 1</span>
-      <span id="coinsLabel">🪙 0</span>
-    </div>
-    <div class="canvas-shell">
-      <canvas id="gameCanvas" width="1200" height="720"></canvas>
-      <div id="toast" class="toast" hidden></div>
-      <div id="touchControls" class="touch" hidden>
-        <div><button data-key="left">◀</button><button data-key="right">▶</button></div>
-        <button data-key="jump" class="jump">قفز</button>
+      <span id="modeLabel" class="chip strong">وضع المحرر</span>
+      <span id="roomLabel" class="chip">أوفلاين</span>
+      <span id="playersLabel" class="chip">اللاعبون: 1</span>
+      <span class="chip coin-chip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffd23f" stroke="#d99a00" stroke-width="2"/><path d="M12 7l1.6 3.2 3.4.5-2.5 2.4.6 3.4L12 14.9l-3.1 1.6.6-3.4L7 10.7l3.4-.5z" fill="#9a6a00"/></svg>
+        <b id="coinsLabel">0</b>
+      </span>
+      <button id="paletteToggleBtn" class="chip palette-toggle" type="button" aria-expanded="false" title="فتح العناصر القابلة للإضافة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        العناصر
+      </button>
+      <span class="spacer"></span>
+      <div class="zoom-ctl" aria-label="تقريب المشهد">
+        <button id="zoomOutBtn" type="button" aria-label="تصغير">−</button>
+        <button id="zoomFitBtn" type="button">ملاءمة</button>
+        <button id="zoomInBtn" type="button" aria-label="تكبير">+</button>
       </div>
     </div>
-    <p class="controls-hint">الحركة: الأسهم أو A / D — القفز: مسافة أو W أو السهم العلوي</p>
+
+    <div class="canvas-shell" id="canvasShell">
+      <canvas id="gameCanvas"></canvas>
+      <div id="toast" class="toast" hidden></div>
+      <div id="winBanner" class="win-banner" hidden>
+        <strong>وصلت إلى العلم</strong>
+        <span id="winStats"></span>
+        <button id="playAgainBtn" type="button" class="btn solid">العب مرة أخرى</button>
+      </div>
+      <div id="touchControls" class="touch" hidden>
+        <div id="joystick" class="joystick" role="slider" aria-label="جويستيك المشي" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+          <span class="joystick-ring"></span>
+          <span id="joystickKnob" class="joystick-knob"></span>
+        </div>
+        <button id="jumpBtn" data-key="jump" type="button" class="jump" aria-label="نط">نط</button>
+      </div>
+    </div>
+
+    <p class="controls-hint" id="controlsHint">على الكمبيوتر: الأسهم أو WASD للحركة ومسافة للنط. في المحرر اضغط الشخصية أو أي عنصر لتعديله، وCtrl+A لتحديد الكل.</p>
   </section>
+
+  <aside class="panel" aria-label="أدوات المحرر">
+    <div class="panel-tabs" role="tablist" aria-label="أقسام المحرر">
+      <button class="ptab active" data-panel="propsPanel" type="button">الخصائص</button>
+      <button class="ptab" data-panel="codePanel" type="button" dir="ltr">JavaScript</button>
+      <button class="ptab" data-panel="gamePanel" type="button">اللعبة والتصدير</button>
+    </div>
+
+    <section id="propsPanel" class="panel-page active">
+      <div id="props"></div>
+    </section>
+
+    <section id="codePanel" class="panel-page">
+      <h2 dir="ltr">JavaScript</h2>
+      <p class="hint">أنشئ ملف JavaScript وبرمج المكان والشخصية والحركة. الكود يعمل داخل اللعبة عند الضغط على «تشغيل الكود» وتلقائياً عند بدء اللعب، ويُحفظ مع المشروع والتصدير.</p>
+      <div class="code-toolbar">
+        <button id="newScriptBtn" class="btn solid" type="button">ملف JavaScript جديد</button>
+      </div>
+      <div id="scriptList" class="script-list" aria-label="ملفات JavaScript"></div>
+      <label class="field">اسم الملف
+        <input type="text" id="scriptName" dir="ltr" maxlength="40" placeholder="main.js" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">الكود
+        <textarea id="scriptCode" class="code-editor" dir="ltr" rows="14" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="// اكتب كودك هنا"></textarea>
+      </label>
+      <div class="code-actions">
+        <button id="runScriptBtn" class="btn solid" type="button">تشغيل الكود</button>
+        <button id="deleteScriptBtn" class="btn danger" type="button">حذف الملف</button>
+      </div>
+      <div id="scriptOutput" class="script-output" dir="ltr" aria-live="polite">جاهز.</div>
+      <h2>أمثلة جاهزة</h2>
+      <div class="stack">
+        <button class="btn block" type="button" data-example="place">إدراج مثال: بناء مكان ومنصات</button>
+        <button class="btn block" type="button" data-example="character">إدراج مثال: إنشاء شخصية وتعديلها</button>
+        <button class="btn block" type="button" data-example="movement">إدراج مثال: برمجة الحركة والنط</button>
+      </div>
+      <details class="api-docs">
+        <summary>دليل Splay API</summary>
+        <pre dir="ltr">Splay.addPlatform(x, y, w, h)
+Splay.addElement(type, x, y, w, h, color)
+Splay.addCoin(x, y)
+Splay.addSpike(x, y)
+Splay.addTree(x, y)
+Splay.addFlag(x, y)
+Splay.buildGround(x, y, length)
+Splay.clearLevel()
+Splay.setSpawn(x, y)
+
+Splay.createCharacter({ name, style, walkStyle, speed, jump })
+Splay.character.set({ shirt, pants, size, speed, jump, gravity, walkStyle })
+Splay.character.get()
+
+Splay.player.move(axis)      // -1 إلى 1
+Splay.player.stop()
+Splay.player.jump()
+Splay.player.teleport(x, y)
+Splay.player.setSpeed(value)
+Splay.player.setJump(value)
+Splay.player.setWalkStyle('run')
+
+Splay.onStart(fn)
+Splay.onUpdate((dt) =&gt; {})
+Splay.onJump(fn)
+Splay.onCollect((coins) =&gt; {})
+Splay.onWin(fn)
+Splay.log('رسالة')</pre>
+        <p class="hint">الإحداثيات بالمربعات. الأنواع: grass, ground, block, bridge, platform, coin, spike, tree, flag. أساليب المشي: normal, run, bouncy, robot, sneak, heavy.</p>
+      </details>
+    </section>
+
+    <section id="gamePanel" class="panel-page">
+      <h2>مرحلتك</h2>
+      <div class="stack">
+        <button id="sampleBtn" class="btn block" type="button">تحميل مرحلة مثال</button>
+      </div>
+      <p class="hint">يُحفظ عملك تلقائياً في هذا المتصفح كلما عدّلت شيئاً.</p>
+
+      <h2>شارك لعبتك</h2>
+      <div class="stack">
+        <button id="exportHtmlBtn" class="btn block solid" type="button">تنزيل لعبة HTML</button>
+        <button id="exportJsonBtn" class="btn block" type="button">تنزيل ملف اللعبة JSON</button>
+        <label class="btn block file-btn">استيراد لعبة JSON
+          <input id="importFile" type="file" accept="application/json,.json">
+        </label>
+      </div>
+      <p class="hint">للحفظ أو EXE اضغط زر السهم للأسفل في الأعلى: save يحفظ المشروع وينزّل ملفه، وinstall exe ينزّل مشروع ZIP يرفع إلى GitHub ليبني GitHub Actions ملف Windows بصيغة ‎.exe‎. المتصفح نفسه لا يصنع ملف EXE مباشرة.</p>
+
+      <h2>اللعب مع الأصدقاء</h2>
+      <p class="hint">أنشئ غرفة وشارك رمزها المكوّن من 6 خانات، أو ادخل رمز صديقك. الاتصال مباشر بين المتصفحات، ويجب أن يبقى صاحب الغرفة داخل اللعبة.</p>
+      <button id="openLobbyBtn" class="btn block solid" type="button">فتح الغرف</button>
+    </section>
+  </aside>
 </main>
 
 <div id="lobby" class="overlay">
   <section class="lobby-card" role="dialog" aria-modal="true" aria-labelledby="lobbyTitle">
-    <div class="lobby-icon">🎮</div>
-    <h1 id="lobbyTitle">Splay engine</h1>
+    <svg class="lobby-art" viewBox="0 0 320 120" aria-hidden="true">
+      <rect width="320" height="120" rx="18" fill="#aee3f5"/>
+      <circle cx="278" cy="26" r="15" fill="#ffd23f"/>
+      <ellipse cx="52" cy="30" rx="34" ry="12" fill="#ffffff"/>
+      <ellipse cx="82" cy="24" rx="24" ry="10" fill="#ffffff"/>
+      <path d="M0 120 L70 74 L140 120 Z" fill="#7fbf7a"/>
+      <path d="M110 120 L200 62 L290 120 Z" fill="#5da75d"/>
+      <rect x="0" y="104" width="320" height="16" fill="#8a5a35"/>
+      <rect x="0" y="104" width="320" height="6" fill="#43aa5b"/>
+      <circle cx="118" cy="58" r="11" fill="#f2c49b"/>
+      <path d="M107 54a11 11 0 0 1 22 0l-4-8h-14z" fill="#3b2a20"/>
+      <rect x="106" y="69" width="24" height="24" rx="7" fill="#ff6b4a"/>
+      <path d="M110 93l-7 12M126 93l8 10M108 74l-12 8M128 74l13-6" stroke="#263238" stroke-width="6" stroke-linecap="round"/>
+      <path d="M238 104V48" stroke="#5f3d22" stroke-width="5" stroke-linecap="round"/>
+      <path d="M238 48l38 11-38 12z" fill="#ef476f"/>
+      <circle cx="176" cy="86" r="9" fill="#ffd23f" stroke="#d99a00" stroke-width="3"/>
+    </svg>
+    <h1 id="lobbyTitle">Splay engine <span class="beta-badge">beta 1.0</span></h1>
     <p id="lobbyGameName" class="lobby-game">مغامرة الأبطال</p>
-    <label>اسمك في اللعبة <input id="playerName" maxlength="20" value="سلمان"></label>
-    <button id="createRoomBtn" class="big primary">➕ إنشاء غرفة جديدة</button>
+
+    <label class="field">اسمك في اللعبة
+      <input id="playerName" maxlength="20" value="سلمان" autocomplete="off">
+    </label>
+
+    <button id="createRoomBtn" class="btn big solid" type="button">إنشاء غرفة جديدة</button>
     <div id="roomCodeBox" class="code-box" hidden>
-      <span>رمز غرفتك</span><strong id="roomCodeText" dir="ltr">------</strong>
-      <button id="copyCodeBtn">نسخ الرمز</button>
+      <span>رمز غرفتك — شاركه مع أصدقائك</span>
+      <strong id="roomCodeText" dir="ltr">------</strong>
+      <button id="copyCodeBtn" class="btn" type="button">نسخ الرمز</button>
     </div>
+
     <div class="divider"><span>أو ادخل غرفة صديقك</span></div>
     <div class="join-row">
-      <input id="joinCode" dir="ltr" maxlength="6" placeholder="ABC123" autocomplete="off">
-      <button id="joinRoomBtn" class="big">دخول بالرمز</button>
+      <input id="joinCode" dir="ltr" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
+      <button id="joinRoomBtn" class="btn big" type="button">دخول بالرمز</button>
     </div>
-    <div class="row lobby-row">
-      <button id="offlineBtn" class="big">📴 لعب أوفلاين</button>
-      <button id="openEditorBtn" class="big">🛠️ فتح المحرر</button>
+
+    <div class="lobby-row">
+      <button id="offlineBtn" class="btn big" type="button">لعب أوفلاين</button>
+      <button id="openEditorBtn" class="btn big" type="button">فتح المحرر</button>
     </div>
-    <p id="networkStatus" class="network">اختر إنشاء غرفة وشارك الرمز، أو ادخل رمزاً وصلك من صديقك.</p>
+    <p id="networkStatus" class="network">أنشئ غرفة وشارك الرمز، أو ادخل رمزاً وصلك من صديقك، أو العب أوفلاين.</p>
   </section>
 </div>
 
